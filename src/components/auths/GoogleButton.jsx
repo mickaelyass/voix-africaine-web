@@ -1,13 +1,9 @@
-import { useNavigate } from 'react-router-dom';
-
 export default function GoogleButton() {
   // const navigate = useNavigate();
-
   const handleGoogleLogin = () => {
     // Rediriger vers la route Google OAuth du backend
     window.location.href = '/auth/google/login';
   };
-
   return (
     <button
       onClick={handleGoogleLogin}
