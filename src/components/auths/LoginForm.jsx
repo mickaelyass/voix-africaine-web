@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState } from 'react'
+import GoogleButton from './GoogleButton';
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function LoginForm() {
@@ -79,6 +80,7 @@ export default function LoginForm() {
           </button>
         </div>
       </div>
+      <GoogleButton />
       <button
         type="submit"
         disabled={busy}
