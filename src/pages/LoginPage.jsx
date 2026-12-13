@@ -1,24 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import LoginForm from '../components/auths/LoginForm';
 import AuthLayout from '../components/layout/AuthLayout';
 
 export default function LoginPage() {
-  const { user, loading, login: contextLogin } = useAuth();
+  const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [initDone, setInitDone] = useState(false);
 
   // ==========================================
   // GESTION DU TOKEN GOOGLE OAUTH (callback depuis le backend)
   // ==========================================
   useEffect(() => {
-    if (initDone) return;
-
     const token = searchParams.get('token');
-    const email = searchParams.get('email');
-    const name = searchParams.get('name');
 
     if (token) {
       // Stocker le JWT dans localStorage
@@ -27,52 +22,20 @@ export default function LoginPage() {
       // Nettoyer l'URL (supprimer les paramètres)
       window.history.replaceState({}, document.title, window.location.pathname);
 
-      // Récupérer les infos utilisateur via le backend
-      const loadUser = async () => {
-        try {
-          const response = await fetch(`${process.env.REACT_APP_API_URL || 'https://voix-africaine.onrender.com'}/auth/me`, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          });
-
-          if (response.ok) {
-            const userData = await response.json();
-            // On ne peut pas appeler setUser depuis ici directement,
-            // mais le AuthContext va recharger la session au prochain render
-            setInitDone(true);
-            navigate('/dashboard', { replace: true });
-          } else {
-            localStorage.removeItem('access_token');
-            setInitDone(true);
-          }
-        } catch (err) {
-          console.error('Erreur chargement utilisateur Google:', err);
-          localStorage.removeItem('access_token');
-          setInitDone(true);
-        }
-      };
-
-      loadUser();
+      // Recharger la page pour que AuthContext prenne le nouveau token en compte
+      window.location.reload();
       return;
     }
 
-    // Pas de token Google : initialisation normale
-    setInitDone(true);
-  }, [searchParams, initDone, navigate]);
+    // Redirection automatique si déjà connecté (connexion classique email/password)
+    if (!loading && user) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [searchParams, navigate, user, loading]);
 
-  // Redirection automatique si déjà connecté
-  useEffect(() => {
-    if (!initDone) return;
-    if (!loading && user) navigate('/dashboard', { replace: true });
-  }, [user, loading, navigate, initDone]);
-
-  if (!initDone || (loading && !user)) {
+  // État de chargement initial
+  if (loading && !user) {
     return <div className="min-h-screen flex items-center justify-center bg-sand-50 text-ink-700">Chargement...</div>;
-  }
-
-  if (user) {
-    return <div className="min-h-screen flex items-center justify-center bg-sand-50 text-ink-700">Redirection...</div>;
   }
 
   return (
