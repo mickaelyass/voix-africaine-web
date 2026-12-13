@@ -1,8 +1,8 @@
 export default function GoogleButton() {
-  // const navigate = useNavigate();
   const handleGoogleLogin = () => {
-    // Rediriger vers la route Google OAuth du backend
-    window.location.href = '/auth/google/login';
+    // Redirige vers le backend pour l'authentification Google OAuth
+    const apiUrl = process.env.REACT_APP_API_URL || 'https://voix-africaine-api.onrender.com';
+    window.location.href = `${apiUrl}/auth/google/login`;
   };
   return (
     <button
