@@ -18,7 +18,7 @@ export default function UsersPage() {
     try {
       setLoading(true);
       setError(null);
-      const res = await apiClient.get('/auth/');
+      const res = await apiClient.get('/auth/api');
       setUsers(res.data);
     } catch (err) {
       setError(
